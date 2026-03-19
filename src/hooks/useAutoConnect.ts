@@ -10,15 +10,18 @@ export function useAutoConnect() {
 
   useEffect(() => {
     if (hasAttempted || connectors.length === 0) return;
-    const attempt = async () => {
+
+    // Wait 500ms for MiniPay to finish injecting window.ethereum before connecting
+    const timer = setTimeout(async () => {
       try {
         await connect({ connector: connectors[0] });
       } catch (err) {
-        console.error("MiniPay connection failed:", err);
+        console.error("Auto-connect failed:", err);
       }
       setHasAttempted(true);
-    };
-    attempt();
+    }, 500);
+
+    return () => clearTimeout(timer);
   }, [connectors, connect, hasAttempted]);
 
   return { error, isPending };

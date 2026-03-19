@@ -5,9 +5,7 @@ import { celoSepolia } from "./celo";
 export const config = createConfig({
   chains: [celoSepolia],
   connectors: [
-    injected({
-      target: "metaMask", // MiniPay injects as window.ethereum
-    }),
+    injected(), // accepts any injected provider, including MiniPay
   ],
   transports: {
     [celoSepolia.id]: http(),
