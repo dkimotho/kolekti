@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx create-next-app@latest . --typescript --tailwind --eslint --app --src-dir --import-alias \"@/*\" --no-turbopack --use-npm)",
+      "Bash(npm --version)",
+      "Bash(export PATH=\"/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH\")",
+      "Bash(npx next:*)",
+      "mcp__Claude_Preview__preview_start",
+      "Bash(bun install:*)",
+      "Bash(curl -fsSL https://bun.sh/install)",
+      "Bash(bash)",
+      "Read(//Users/daniel/Documents/Projects/MinipayDCA/$HOME/.bun/bin/**)",
+      "Bash($HOME/.bun/bin/bun --version)",
+      "Read(//Users/daniel/Documents/Projects/MinipayDCA/$HOME/**)",
+      "Read(//Users/daniel/Documents/Projects/MinipayDCA/$HOME/.bun/**)",
+      "Bash($HOME/.bun/bin/bun install:*)",
+      "Bash(/Users/daniel/.bun/bin/bun install:*)",
+      "Bash(/Users/daniel/.bun/bin/bun run:*)",
+      "Bash(export PATH=\"$HOME/.bun/bin:$PATH\")",
+      "Bash(bun --version)",
+      "Bash(bun run:*)",
+      "Bash(pkill -f \"next dev\")"
+    ]
+  }
+}
