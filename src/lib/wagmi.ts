@@ -1,13 +1,13 @@
 import { createConfig, http } from "wagmi";
+import { celo } from "wagmi/chains"; // Celo Mainnet — chain ID 42220
 import { injected } from "wagmi/connectors";
-import { celoSepolia } from "./celo";
 
 export const config = createConfig({
-  chains: [celoSepolia],
+  chains: [celo],
   connectors: [
-    injected(), // accepts any injected provider, including MiniPay
+    injected(), // Accepts any injected provider — MiniPay injects window.ethereum
   ],
   transports: {
-    [celoSepolia.id]: http(),
+    [celo.id]: http("https://forno.celo.org"),
   },
 });

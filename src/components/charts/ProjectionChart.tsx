@@ -10,7 +10,7 @@ import {
   Tooltip,
   CartesianGrid,
 } from "recharts";
-import { formatCurrency } from "@/lib/mockData";
+import { formatCurrency } from "@/lib/format";
 
 interface ProjectionChartProps {
   data: { month: string; projected: number; invested: number }[];

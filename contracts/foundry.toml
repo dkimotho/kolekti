@@ -2,9 +2,14 @@
 src = "src"
 out = "out"
 libs = ["lib"]
+solc_version = "0.8.20"
 
 [rpc_endpoints]
+celo         = "https://forno.celo.org"
 celo_sepolia = "https://alfajores-forno.celo-testnet.org"
 
 [etherscan]
-celo_sepolia = { key = "placeholder", url = "https://celoscan.io/api" }
+celo = { key = "${CELOSCAN_API_KEY}", url = "https://api.celoscan.io/api" }
+
+[profile.ci]
+fuzz = { runs = 1000 }

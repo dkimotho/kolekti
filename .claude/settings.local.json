@@ -19,7 +19,18 @@
       "Bash(export PATH=\"$HOME/.bun/bin:$PATH\")",
       "Bash(bun --version)",
       "Bash(bun run:*)",
-      "Bash(pkill -f \"next dev\")"
+      "Bash(pkill -f \"next dev\")",
+      "Bash(find /Users/daniel/Documents/Projects/kolekti/src/lib /Users/daniel/Documents/Projects/kolekti/src/store /Users/daniel/Documents/Projects/kolekti/src/hooks /Users/daniel/Documents/Projects/kolekti/src/components /Users/daniel/Documents/Projects/kolekti/src/app -type f \\\\\\(-name *.ts -o -name *.tsx -o -name *.js -o -name *.jsx \\\\\\))",
+      "WebFetch(domain:docs.mento.org)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebFetch(domain:celoscan.io)",
+      "WebFetch(domain:alfajores.celoscan.io)",
+      "WebFetch(domain:sepolia.celoscan.io)",
+      "WebFetch(domain:npmjs.com)",
+      "WebFetch(domain:chainlist.org)",
+      "WebFetch(domain:faucet.celo.org)",
+      "WebFetch(domain:docs.celo.org)"
     ]
   }
 }

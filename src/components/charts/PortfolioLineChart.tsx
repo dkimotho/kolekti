@@ -10,8 +10,13 @@ import {
   Tooltip,
   CartesianGrid,
 } from "recharts";
-import { PortfolioHistory } from "@/store/useKolekti";
-import { formatCurrency } from "@/lib/mockData";
+import { formatCurrency } from "@/lib/format";
+
+interface PortfolioHistory {
+  date: string;
+  value: number;
+  invested: number;
+}
 
 interface PortfolioLineChartProps {
   data: PortfolioHistory[];
