@@ -30,7 +30,18 @@
       "WebFetch(domain:npmjs.com)",
       "WebFetch(domain:chainlist.org)",
       "WebFetch(domain:faucet.celo.org)",
-      "WebFetch(domain:docs.celo.org)"
+      "WebFetch(domain:docs.celo.org)",
+      "WebFetch(domain:xaut.minipay.squidrouter.com)",
+      "WebFetch(domain:btc.minipay.squidrouter.com)",
+      "WebFetch(domain:eth.minipay.squidrouter.com)",
+      "WebFetch(domain:www.kiln.fi)",
+      "WebFetch(domain:docs.squidrouter.com)",
+      "WebFetch(domain:docs.kiln.fi)",
+      "WebFetch(domain:v2.api.squidrouter.com)",
+      "WebFetch(domain:studio.squidrouter.com)",
+      "WebFetch(domain:app.squidrouter.com)",
+      "WebFetch(domain:apiplus.squidrouter.com)",
+      "Bash(npm run:*)"
     ]
   }
 }

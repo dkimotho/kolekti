@@ -25,7 +25,7 @@ contract KolektiVault is Ownable, ReentrancyGuard {
     uint256 public constant FEE_USD = 0.05 ether;
 
     /// @dev Fee destination — hardcoded constant, not changeable after deployment
-    address public constant FEE_WALLET = 0xC1b88B0d9E73B625234884D1274743Bf047b3301;
+    address public constant FEE_WALLET = 0x89c7eBc196BD576f4C30f14A90fE53CbFc046837;
 
     // ── Mento ─────────────────────────────────────────────────────────────────
     IMentoBroker public mentoBroker;

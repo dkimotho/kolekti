@@ -33,7 +33,7 @@ export function HistoryScreen() {
       date: e.date,
       amountUSD: e.amountUSD,
       feeUSD: e.feeUSD,
-      cxauReceived: e.cxauReceived,
+      cxauReceived: 0, // LocalExecution uses per-asset USD fields; no cXAU amount stored
     })),
   ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 

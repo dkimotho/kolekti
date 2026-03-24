@@ -107,7 +107,7 @@ contract KolektiVaultTest is Test {
 
     address public owner = address(this);
     address public user  = address(0xBEEF);
-    address public feeWallet = 0xC1b88B0d9E73B625234884D1274743Bf047b3301;
+    address public feeWallet = 0x89c7eBc196BD576f4C30f14A90fE53CbFc046837;
 
     bytes32 constant EXCHANGE_ID = keccak256("USDm/cXAU");
     address constant EXCHANGE_PROVIDER = address(0x1234);

@@ -3,19 +3,22 @@ pragma solidity ^0.8.20;
 
 import {IERC20} from "forge-std/interfaces/IERC20.sol";
 
-/// @title KolektiDCA — DCA Strategy Registry & Execution Trigger
-/// @notice Stores user DCA configurations and enables manual trigger execution on Celo Sepolia
-/// @dev For hackathon demo: manual trigger button executes DCA rounds on demand
+/// @title KolektiDCA — Four-Asset DCA Strategy Registry
+/// @notice Stores user DCA configurations with four-asset allocation support.
+///         Emits events that the Kolekti frontend reads to build portfolio history.
+/// @dev On-chain registry only — actual swaps happen via KolektiVault (Gold),
+///      Squid widget routes (BTC/ETH), and Kiln/Aave (USD savings).
 contract KolektiDCA {
     struct Strategy {
         address owner;
-        address stablecoin; // USDm, USDT, or USDC address
-        uint256 amount; // Amount per execution (in stablecoin decimals)
-        uint8 goldPct; // Gold allocation %
-        uint8 btcPct; // BTC allocation %
-        uint8 ethPct; // ETH allocation %
-        string frequency; // "daily" | "weekly" | "monthly"
-        bool isActive;
+        address inputToken;   // USDm, USDT, or USDC address
+        uint256 amount;       // Amount per execution (in token decimals)
+        uint8   goldPct;      // Gold (XAUt0) allocation %
+        uint8   btcPct;       // Bitcoin allocation %
+        uint8   ethPct;       // Ethereum allocation %
+        uint8   usdPct;       // USD Savings (Kiln/Aave) allocation % — added v2
+        string  frequency;    // "daily" | "weekly" | "monthly"
+        bool    isActive;
         uint256 lastExecutedAt;
         uint256 createdAt;
     }
@@ -23,17 +26,25 @@ contract KolektiDCA {
     mapping(address => Strategy) public strategies;
     address public owner;
 
-    // Events for portfolio history feed
-    event StrategyCreated(address indexed user, uint256 amount, string frequency);
+    event StrategyCreated(
+        address indexed user,
+        uint256 amount,
+        uint8 goldPct,
+        uint8 btcPct,
+        uint8 ethPct,
+        uint8 usdPct,
+        string frequency
+    );
     event StrategyUpdated(address indexed user, uint256 amount, string frequency);
     event StrategyDeactivated(address indexed user);
     event DCAExecuted(
         address indexed user,
         uint256 amount,
-        address stablecoin,
-        uint8 goldPct,
-        uint8 btcPct,
-        uint8 ethPct,
+        address inputToken,
+        uint8   goldPct,
+        uint8   btcPct,
+        uint8   ethPct,
+        uint8   usdPct,
         uint256 timestamp
     );
 
@@ -48,33 +59,38 @@ contract KolektiDCA {
 
     /// @notice Create or update a DCA strategy
     function setStrategy(
-        address stablecoin,
+        address inputToken,
         uint256 amount,
-        uint8 goldPct,
-        uint8 btcPct,
-        uint8 ethPct,
+        uint8   goldPct,
+        uint8   btcPct,
+        uint8   ethPct,
+        uint8   usdPct,
         string calldata frequency
     ) external {
         require(amount > 0, "Amount must be > 0");
-        require(goldPct + btcPct + ethPct == 100, "Allocations must sum to 100");
+        require(
+            uint16(goldPct) + uint16(btcPct) + uint16(ethPct) + uint16(usdPct) == 100,
+            "Allocations must sum to 100"
+        );
 
         bool isNew = strategies[msg.sender].createdAt == 0;
 
         strategies[msg.sender] = Strategy({
-            owner: msg.sender,
-            stablecoin: stablecoin,
-            amount: amount,
-            goldPct: goldPct,
-            btcPct: btcPct,
-            ethPct: ethPct,
-            frequency: frequency,
-            isActive: true,
+            owner:          msg.sender,
+            inputToken:     inputToken,
+            amount:         amount,
+            goldPct:        goldPct,
+            btcPct:         btcPct,
+            ethPct:         ethPct,
+            usdPct:         usdPct,
+            frequency:      frequency,
+            isActive:       true,
             lastExecutedAt: strategies[msg.sender].lastExecutedAt,
-            createdAt: isNew ? block.timestamp : strategies[msg.sender].createdAt
+            createdAt:      isNew ? block.timestamp : strategies[msg.sender].createdAt
         });
 
         if (isNew) {
-            emit StrategyCreated(msg.sender, amount, frequency);
+            emit StrategyCreated(msg.sender, amount, goldPct, btcPct, ethPct, usdPct, frequency);
         } else {
             emit StrategyUpdated(msg.sender, amount, frequency);
         }
@@ -87,16 +103,15 @@ contract KolektiDCA {
         emit StrategyDeactivated(msg.sender);
     }
 
-    /// @notice Manual trigger for DCA execution (hackathon demo)
-    /// @dev In production, this would be called by a keeper/scheduler
-    /// @dev Transfers stablecoin to this contract as proof-of-concept
-    function executeDCA() external {
+    /// @notice Record that a DCA round was executed (called after all swaps complete)
+    /// @dev    Transfers inputToken to this contract as on-chain record.
+    ///         The actual swaps happen off-chain via Squid/Kiln/KolektiVault.
+    function recordExecution() external {
         Strategy storage strat = strategies[msg.sender];
         require(strat.isActive, "No active strategy");
         require(strat.amount > 0, "Invalid amount");
 
-        // Transfer stablecoin from user to contract
-        IERC20 token = IERC20(strat.stablecoin);
+        IERC20 token = IERC20(strat.inputToken);
         require(
             token.transferFrom(msg.sender, address(this), strat.amount),
             "Transfer failed"
@@ -107,10 +122,11 @@ contract KolektiDCA {
         emit DCAExecuted(
             msg.sender,
             strat.amount,
-            strat.stablecoin,
+            strat.inputToken,
             strat.goldPct,
             strat.btcPct,
             strat.ethPct,
+            strat.usdPct,
             block.timestamp
         );
     }
@@ -120,7 +136,7 @@ contract KolektiDCA {
         return strategies[user];
     }
 
-    /// @notice Withdraw accumulated tokens (owner only, for demo)
+    /// @notice Withdraw accumulated tokens — owner only
     function withdraw(address token, uint256 amount) external onlyOwner {
         IERC20(token).transfer(owner, amount);
     }
